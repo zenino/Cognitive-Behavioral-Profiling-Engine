@@ -27,7 +27,6 @@
     <span class="badge" id="visit-badge">Visit #1</span>
   </div>
 
-  <!-- Interactive Scenario Input -->
   <div id="assessment-box" class="card">
     <h3 style="margin-top:0;">Scenario 1: Sudden System Drop</h3>
     <p>A core product metric drops 22% in 2 hours right before a major launch. How do you respond?</p>
@@ -55,7 +54,6 @@
     </div>
   </div>
 
-  <!-- Output Profile Dashboard -->
   <div id="profile-output">
     <div id="printable-profile" class="card">
       <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -91,7 +89,6 @@
 <script>
   const GOOGLE_SHEET_WEBHOOK = "https://google.com";
 
-  // 1. Track Site / App Visits & Persistent User ID
   let userId = localStorage.getItem("cognitive_user_id");
   if (!userId) {
     userId = "usr_" + Math.random().toString(36).substring(2, 10);
@@ -101,7 +98,6 @@
   localStorage.setItem("cognitive_visit_count", visitCount.toString());
   document.getElementById("visit-badge").innerText = `Visit #${visitCount}`;
 
-  // 2. Telemetry Capture State
   const startTime = performance.now();
   let firstClickTime = null;
   let openedTabs = new Set();
@@ -123,7 +119,6 @@
     return Math.max(min, Math.min(val, max));
   }
 
-  // 3. Scoring & Profile Inference Engine
   function finalizeAssessment() {
     const selected = document.querySelector('input[name="decision"]:checked');
     if (!selected) {
@@ -181,9 +176,8 @@
         comm: "Structured & Written (Precise definitions, full context, logic trees)",
         refl: "Prospective (Simulates failure modes before making a move)",
         learn: "First-Principles Deconstruction & Deep Self-Study",
-Use code with caution.
-dec: "Evidence & Logic-Driven (Seeks high certainty and durability)",
-rule: "ACCELERATOR RULE: Commit once 70% of critical variables are verified.",
+        dec: "Evidence & Logic-Driven (Seeks high certainty and durability)",
+        rule: "ACCELERATOR RULE: Commit once 70% of critical variables are verified.",
 roles: "Systems Architecture, R&D / Framework Design, Risk & Strategy",
 comp: "Root-Cause Analysis, First-Principles Modeling, Edge-Case Foresight"
 };
@@ -229,7 +223,6 @@ document.getElementById("assessment-box").style.display = "none";
 document.getElementById("profile-output").style.display = "block";
 saveToGoogleSheet(generatedProfileData);
 }
-// 4. Silent Google Sheet Sync
 function saveToGoogleSheet(payload) {
 const statusEl = document.getElementById("sync-status");
 statusEl.innerText = "Syncing behavioral data...";
@@ -242,7 +235,6 @@ body: JSON.stringify(payload)
 .then(() => { statusEl.innerText = "Profile & telemetry saved to Google Sheet."; })
 .catch(() => { statusEl.innerText = "Offline mode: Local profile ready for download."; });
 }
-// 5. PDF Download
 function downloadPDF() {
 const element = document.getElementById("printable-profile");
 html2pdf().set({
@@ -252,7 +244,6 @@ html2canvas: { scale: 2 },
 jsPDF: { unit: "in", format: "letter", orientation: "portrait" }
 }).from(element).save();
 }
-// 6. JSON Profile Downloader
 function downloadJSON() {
 const blob = new Blob([JSON.stringify(generatedProfileData, null, 2)], { type: "application/json" });
 const url = URL.createObjectURL(blob);
@@ -262,7 +253,6 @@ a.download = cognitive_profile_${userId}.json;
 a.click();
 URL.revokeObjectURL(url);
 }
-// 7. Native Web Share + Clipboard Fallback
 async function shareProfile() {
 const summary = My Cognitive Archetype is ${generatedProfileData.cognitive_core.archetype} (Speed: ${generatedProfileData.metrics.speed_score}, Depth: ${generatedProfileData.metrics.depth_score}). Rule: ${generatedProfileData.prescribed_friction_rule.rule};
 if (navigator.share) {
@@ -271,14 +261,3 @@ await navigator.share({ title: "My Cognitive Profile", text: summary, url: windo
 await navigator.clipboard.writeText(summary + " " + window.location.href);
 alert("Profile summary & link copied to clipboard!");
 }
-}
-
-
-
-### Quick Deployment Reminder
-1. Replace the contents of `index.html` in your GitHub repository with the code above and commit the change.
-2. Open your live GitHub Pages link, run through the test once, and check your Google Sheet to confirm the row arrived.
-
-<FollowUp>
-Once you test the live link, let me know if you want to **add 2 more scenarios** (for a 3-question average) or **customize the branding and name** on the page.
-</FollowUp>
