@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cognitive & Behavioral Profiling Engine</title>
+  <script src="https://cloudflare.com"></script>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 780px; margin: 2rem auto; padding: 0 1rem; color: #1e293b; line-height: 1.5; background: #f8fafc; }
+    .card { border: 1px solid #cbd5e1; border-radius: 10px; padding: 1.5rem; margin-bottom: 1.5rem; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+    .tabs button { margin-right: 0.5rem; margin-bottom: 0.5rem; padding: 0.45rem 0.85rem; cursor: pointer; border: 1px solid #94a3b8; border-radius: 6px; background: #f1f5f9; font-weight: 500; }
+    .tabs button:hover { background: #e2e8f0; }
+    .tab-content { display: none; background: #f1f5f9; padding: 0.85rem; border-radius: 6px; margin-top: 0.5rem; font-size: 0.9rem; border-left: 3px solid #2563eb; }
+    .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
+    .btn { padding: 0.65rem 1.1rem; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; color: #fff; background: #0f172a; }
+    .btn:hover { opacity: 0.9; }
+    .btn-secondary { background: #334155; }
+    .btn-accent { background: #2563eb; }
+    .badge { display: inline-block; background: #e2e8f0; padding: 0.25rem 0.65rem; border-radius: 999px; font-size: 0.85rem; font-weight: 600; }
+    #profile-output { display: none; }
+  </style>
+</head>
+<body>
+
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 1rem;">
+    <h2 style="margin:0;">Cognitive Telemetry Assessment</h2>
+    <span class="badge" id="visit-badge">Visit #1</span>
+  </div>
+
+  <!-- Interactive Scenario Input -->
+  <div id="assessment-box" class="card">
+    <h3 style="margin-top:0;">Scenario 1: Sudden System Drop</h3>
+    <p>A core product metric drops 22% in 2 hours right before a major launch. How do you respond?</p>
+
+    <div class="tabs">
+      <button type="button" onclick="openTab('tab1')">Inspect Server Logs</button>
+      <button type="button" onclick="openTab('tab2')">Check Competitor News</button>
+      <button type="button" onclick="openTab('tab3')">View Historical Baseline</button>
+    </div>
+    <div id="tab1" class="tab-content">Logs show normal latency, but a third-party API updated its rate limit.</div>
+    <div id="tab2" class="tab-content">No major competitor launches or viral campaigns detected today.</div>
+    <div id="tab3" class="tab-content">Similar 18% dips occurred twice last quarter during regional holidays.</div>
+
+    <hr style="margin: 1.25rem 0; border: 0; border-top: 1px solid #e2e8f0;" />
+
+    <p><strong>Select your immediate decision:</strong></p>
+    <div style="display:flex; flex-direction:column; gap:0.65rem;">
+      <label style="cursor:pointer;"><input type="radio" name="decision" value="0.1" onclick="recordClick()" /> Roll back the latest update immediately to stop the drop.</label>
+      <label style="cursor:pointer;"><input type="radio" name="decision" value="0.5" onclick="recordClick()" /> Alert the team and run a quick 15-minute diagnostic check.</label>
+      <label style="cursor:pointer;"><input type="radio" name="decision" value="0.95" onclick="recordClick()" /> Isolate the external API bottleneck and map downstream edge cases first.</label>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn btn-accent" onclick="finalizeAssessment()">Generate My Cognitive Profile</button>
+    </div>
+  </div>
+
+  <!-- Output Profile Dashboard -->
+  <div id="profile-output">
+    <div id="printable-profile" class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h2 id="out-archetype" style="margin:0;">Archetype</h2>
+        <span class="badge" id="out-visits">Visits: 1</span>
+      </div>
+      <p id="out-bias" style="color:#475569; margin-top:0.25rem;"></p>
+
+      <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:1rem; margin:1rem 0; background:#f8fafc; padding:1rem; border-radius:8px; border:1px solid #e2e8f0;">
+        <div><strong>Speed Score</strong><div id="out-speed" style="font-size:1.4rem; font-weight:700;">0</div></div>
+        <div><strong>Depth Score</strong><div id="out-depth" style="font-size:1.4rem; font-weight:700;">0</div></div>
+        <div><strong>Confidence</strong><div id="out-conf" style="font-size:1.4rem; font-weight:700;">0%</div></div>
+      </div>
+
+      <p><strong>Habit & Association Loop:</strong> <span id="out-loop"></span></p>
+      <p><strong>Communication Style:</strong> <span id="out-comm"></span></p>
+      <p><strong>Reflection Style:</strong> <span id="out-refl"></span></p>
+      <p><strong>Learning Style:</strong> <span id="out-learn"></span></p>
+      <p><strong>Decision Style:</strong> <span id="out-dec"></span></p>
+      <p><strong>Prescribed Friction Rule:</strong> <span id="out-rule"></span></p>
+      <p><strong>Preferred Roles:</strong> <span id="out-roles"></span></p>
+      <p><strong>Core Competencies:</strong> <span id="out-comp"></span></p>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn" onclick="downloadPDF()">Download PDF</button>
+      <button type="button" class="btn btn-secondary" onclick="downloadJSON()">Download JSON Profile</button>
+      <button type="button" class="btn btn-accent" onclick="shareProfile()">Share Profile</button>
+    </div>
+    <p id="sync-status" style="font-size:0.85rem; color:#64748b; margin-top:0.75rem;"></p>
+  </div>
+
+<script>
+  const GOOGLE_SHEET_WEBHOOK = "https://google.com";
+
+  // 1. Track Site / App Visits & Persistent User ID
+  let userId = localStorage.getItem("cognitive_user_id");
+  if (!userId) {
+    userId = "usr_" + Math.random().toString(36).substring(2, 10);
+    localStorage.setItem("cognitive_user_id", userId);
+  }
+  let visitCount = parseInt(localStorage.getItem("cognitive_visit_count") || "0", 10) + 1;
+  localStorage.setItem("cognitive_visit_count", visitCount.toString());
+  document.getElementById("visit-badge").innerText = `Visit #${visitCount}`;
+
+  // 2. Telemetry Capture State
+  const startTime = performance.now();
+  let firstClickTime = null;
+  let openedTabs = new Set();
+  let revisions = -1;
+  let generatedProfileData = null;
+
+  function openTab(tabId) {
+    if (!firstClickTime) firstClickTime = performance.now();
+    openedTabs.add(tabId);
+    document.getElementById(tabId).style.display = "block";
+  }
+
+  function recordClick() {
+    if (!firstClickTime) firstClickTime = performance.now();
+    revisions++;
+  }
+
+  function clamp(val, min = 0, max = 100) {
+    return Math.max(min, Math.min(val, max));
+  }
+
+  // 3. Scoring & Profile Inference Engine
+  function finalizeAssessment() {
+    const selected = document.querySelector('input[name="decision"]:checked');
+    if (!selected) {
+      alert("Please select a decision option first.");
+      return;
+    }
+
+    const endTime = performance.now();
+    const baselineReadMs = 4500;
+    const latencyMs = (firstClickTime || endTime) - startTime;
+    const totalMs = endTime - startTime;
+    const analyticalWeight = parseFloat(selected.value);
+    const revCount = Math.max(0, revisions);
+
+    const latencyRatio = latencyMs / baselineReadMs;
+    const speedScore = parseFloat(clamp(100 - ((latencyRatio - 0.5) * 35) - (revCount * 10)).toFixed(2));
+    const tabRatio = openedTabs.size / 3;
+    const depthScore = parseFloat(clamp((tabRatio * 60) + (analyticalWeight * 40)).toFixed(2));
+
+    const distance = Math.sqrt(Math.pow(speedScore - 50, 2) + Math.pow(depthScore - 50, 2));
+    const confidence = parseFloat(clamp((distance / 70.71) * 100).toFixed(2));
+
+    let profile = {};
+    if (speedScore >= 50 && depthScore < 50) {
+      profile = {
+        archetype: "Rapid Responder",
+        bias: "System 1 Dominant (Fast / Heuristic)",
+        loop: "Cue -> Immediate Action -> Fast Dopamine Closure",
+        comm: "Expressive & Real-Time (TL;DR first, bulleted actions)",
+        refl: "Retrospective (Acts first, reviews outcomes post-action)",
+        learn: "Experiential / Trial-and-Error Sandbox",
+        dec: "Heuristic / Gut-Driven (Comfortable at 70% certainty)",
+        rule: "BRAKING RULE: Mandatory 12-hour buffer on irreversible decisions.",
+        roles: "Crisis Operations, Sales & Negotiation, Live Product Launches",
+        comp: "Rapid Triage, High-Pressure Adaptability, Real-Time Persuasion"
+      };
+    } else if (speedScore >= 50 && depthScore >= 50) {
+      profile = {
+        archetype: "Agile Synthesizer",
+        bias: "Dual-System Hybrid (Fast Pattern Recognition + Deep Verification)",
+        loop: "Cue -> Rapid Cross-Check -> Decisive Execution",
+        comm: "High-Bandwidth Conceptual (Connects dots quickly, skips fluff)",
+        refl: "Iterative In-Action (Adjusts mental models mid-execution)",
+        learn: "Cross-Domain Pattern Mapping & Rapid Prototyping",
+        dec: "Probabilistic Synthesis (Balances speed with structural edge cases)",
+        rule: "ALIGNMENT RULE: Document core assumptions for slower teammates.",
+        roles: "Product Strategy, Predictive Analysis, General Management",
+        comp: "Systems Synthesis, Strategic Foresight, Rapid Root-Cause Detection"
+      };
+    } else if (speedScore < 50 && depthScore >= 50) {
+      profile = {
+        archetype: "Deliberate Architect",
+        bias: "System 2 Dominant (Slow / First-Principles Analytical)",
+        loop: "Cue -> Data Gathering -> Internal Simulation -> Measured Action",
+        comm: "Structured & Written (Precise definitions, full context, logic trees)",
+        refl: "Prospective (Simulates failure modes before making a move)",
+        learn: "First-Principles Deconstruction & Deep Self-Study",
+Use code with caution.
+dec: "Evidence & Logic-Driven (Seeks high certainty and durability)",
+rule: "ACCELERATOR RULE: Commit once 70% of critical variables are verified.",
+roles: "Systems Architecture, R&D / Framework Design, Risk & Strategy",
+comp: "Root-Cause Analysis, First-Principles Modeling, Edge-Case Foresight"
+};
+} else {
+profile = {
+archetype: "Cautious Verifier",
+bias: "System 2 Protective (Deliberate / Rule-Bound)",
+loop: "Cue -> Check Precedent -> Minimize Risk -> Gradual Action",
+comm: "Step-by-Step & Procedural (Clear guidelines, documented checklists)",
+refl: "Comparative (Benchmarks current actions against proven standards)",
+learn: "Structured Guided Mastery & Worked Examples",
+dec: "Consensus & Precedent-Driven (Prioritizes stability & error prevention)",
+rule: "EXPERIMENTATION RULE: Run low-cost micro-tests without waiting for 100% certainty.",
+roles: "Quality Assurance, Financial/Operational Auditing, Process Engineering",
+comp: "Error Prevention, Process Consistency, Risk Mitigation"
+};
+}
+generatedProfileData = {
+user_id: userId,
+visit_metrics: { total_visits: visitCount, timestamp: new Date().toISOString() },
+metrics: { speed_score: speedScore, depth_score: depthScore, confidence_index: confidence },
+raw_telemetry: { latency_ms: Math.round(latencyMs), total_ms: Math.round(totalMs), tabs_opened: openedTabs.size, revisions: revCount },
+cognitive_core: { archetype: profile.archetype, system_bias: profile.bias, habit_loop: profile.loop },
+downstream_styles: { communication: profile.comm, reflection: profile.refl, learning: profile.learn, decision_making: profile.dec },
+prescribed_friction_rule: { rule: profile.rule },
+career_mapping: { preferred_roles: profile.roles, core_competencies: profile.comp }
+};
+document.getElementById("out-archetype").innerText = profile.archetype;
+document.getElementById("out-visits").innerText = Site Visits: ${visitCount};
+document.getElementById("out-bias").innerText = profile.bias;
+document.getElementById("out-speed").innerText = speedScore;
+document.getElementById("out-depth").innerText = depthScore;
+document.getElementById("out-conf").innerText = confidence + "%";
+document.getElementById("out-loop").innerText = profile.loop;
+document.getElementById("out-comm").innerText = profile.comm;
+document.getElementById("out-refl").innerText = profile.refl;
+document.getElementById("out-learn").innerText = profile.learn;
+document.getElementById("out-dec").innerText = profile.dec;
+document.getElementById("out-rule").innerText = profile.rule;
+document.getElementById("out-roles").innerText = profile.roles;
+document.getElementById("out-comp").innerText = profile.comp;
+document.getElementById("assessment-box").style.display = "none";
+document.getElementById("profile-output").style.display = "block";
+saveToGoogleSheet(generatedProfileData);
+}
+// 4. Silent Google Sheet Sync
+function saveToGoogleSheet(payload) {
+const statusEl = document.getElementById("sync-status");
+statusEl.innerText = "Syncing behavioral data...";
+fetch(GOOGLE_SHEET_WEBHOOK, {
+method: "POST",
+mode: "no-cors",
+headers: { "Content-Type": "text/plain" },
+body: JSON.stringify(payload)
+})
+.then(() => { statusEl.innerText = "Profile & telemetry saved to Google Sheet."; })
+.catch(() => { statusEl.innerText = "Offline mode: Local profile ready for download."; });
+}
+// 5. PDF Download
+function downloadPDF() {
+const element = document.getElementById("printable-profile");
+html2pdf().set({
+margin: 0.5,
+filename: ${generatedProfileData.cognitive_core.archetype.replace(/\s+/g, "_")}_Profile.pdf,
+html2canvas: { scale: 2 },
+jsPDF: { unit: "in", format: "letter", orientation: "portrait" }
+}).from(element).save();
+}
+// 6. JSON Profile Downloader
+function downloadJSON() {
+const blob = new Blob([JSON.stringify(generatedProfileData, null, 2)], { type: "application/json" });
+const url = URL.createObjectURL(blob);
+const a = document.createElement("a");
+a.href = url;
+a.download = cognitive_profile_${userId}.json;
+a.click();
+URL.revokeObjectURL(url);
+}
+// 7. Native Web Share + Clipboard Fallback
+async function shareProfile() {
+const summary = My Cognitive Archetype is ${generatedProfileData.cognitive_core.archetype} (Speed: ${generatedProfileData.metrics.speed_score}, Depth: ${generatedProfileData.metrics.depth_score}). Rule: ${generatedProfileData.prescribed_friction_rule.rule};
+if (navigator.share) {
+await navigator.share({ title: "My Cognitive Profile", text: summary, url: window.location.href });
+} else {
+await navigator.clipboard.writeText(summary + " " + window.location.href);
+alert("Profile summary & link copied to clipboard!");
+}
+}
+
+
+
+### Quick Deployment Reminder
+1. Replace the contents of `index.html` in your GitHub repository with the code above and commit the change.
+2. Open your live GitHub Pages link, run through the test once, and check your Google Sheet to confirm the row arrived.
+
+<FollowUp>
+Once you test the live link, let me know if you want to **add 2 more scenarios** (for a 3-question average) or **customize the branding and name** on the page.
+</FollowUp>
